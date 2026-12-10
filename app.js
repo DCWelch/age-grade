@@ -15,8 +15,6 @@
 const CONFIG = {
   MANIFEST_URL: "age_grade_standards/manifest.json",
   TIME_INPUT_DEBOUNCE_MS: 120,
-  AGE_MIN: 5,
-  AGE_MAX: 110,
   DEFAULT_MESSAGE: "Enter a valid time to calculate.",
   LOAD_ERROR_MESSAGE:
     "Couldn’t load the standards data. Please refresh, or check that the site is deployed correctly.",
@@ -84,9 +82,9 @@ function setAgeGradeUI({
   dom.ageGradeOut.textContent = gradePct;
   dom.ageGradeNote.textContent = note;
 
-  dom.otherGenderLabel.textContent = `Equivalent ${oLabel}${ev} Time`;
-  dom.peakTimeLabel.textContent = `Equivalent Peak Age ${sLabel}${ev} Time`;
-  dom.peakOtherGenderLabel.textContent = `Equivalent Peak Age ${oLabel}${ev} Time`;
+  dom.otherGenderLabel.textContent = `${oLabel}${ev} Time`;
+  dom.peakTimeLabel.textContent = `Peak Age ${sLabel}${ev} Time`;
+  dom.peakOtherGenderLabel.textContent = `Peak Age ${oLabel}${ev} Time`;
 
   dom.otherGenderTime.textContent = otherGenderTime;
   dom.peakTime.textContent = peakSameTime;
@@ -224,25 +222,22 @@ function otherSex(sex) {
 }
 
 /**
- * Clamp age to the configured range. Returns null for invalid input
- * @param {number} n
+ * Read an age without clamping or rounding; the standards determine availability.
+ * @param {string} value
  * @returns {number|null}
  */
-function clampAge(n) {
-  if (!Number.isFinite(n)) return null;
-  if (n < CONFIG.AGE_MIN) return CONFIG.AGE_MIN;
-  if (n > CONFIG.AGE_MAX) return CONFIG.AGE_MAX;
-  return Math.round(n);
+function parseAge(value) {
+  const raw = String(value ?? "").trim();
+  const n = raw ? Number(raw) : NaN;
+  return Number.isFinite(n) ? n : null;
 }
 
 /**
- * Reads and clamps the age from the UI
+ * Reads the age from the UI
  * @returns {number|null}
  */
 function getAge() {
-  const raw = String(dom.agePick.value ?? "").trim();
-  const n = raw ? Number(raw) : NaN;
-  return clampAge(n);
+  return parseAge(dom.agePick.value);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -558,7 +553,7 @@ async function runLive() {
   });
 
   const cSex = dom.customSex.value;
-  const cAge = dom.customAge.value.trim() ? clampAge(Number(dom.customAge.value)) : null;
+  const cAge = parseAge(dom.customAge.value);
   const tableC = cSex === "M" ? tableM : tableF;
   if (cAge == null) {
     dom.results.textContent = "Enter a target age to calculate equivalent times.";
