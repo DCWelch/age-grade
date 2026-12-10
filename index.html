@@ -145,24 +145,19 @@
 
     <!-- Performance Equivalents -->
     <section class="card narrow">
-      <h3 class="targetsHeader">Generate Equivalence Tables</h3>
-    
-      <div class="targetsControls">
-        <label class="field targetsField">
-          <select id="equivPick">
-            <option value="" selected>Select conversion table to generate</option>
-            <option value="peakM">Peak Age Male Equivalents</option>
-            <option value="peakF">Peak Age Female Equivalents</option>
-            <option value="ageM">Age 30 Male Equivalents</option>
-            <option value="ageF">Age 30 Female Equivalents</option>
-            <option value="custom">Custom Target</option>
-          </select>
-        </label>
+      <div class="targetsHeading">
+        <h3 class="targetsHeader">Generate Equivalence Tables</h3>
+        <button class="infoBtn" id="peakInfoBtn" type="button"
+          aria-label="About peak ages" title="About peak ages">&#9432;</button>
       </div>
-    
-      <div class="targetsDivider"></div>
-    
-      <div class="customRow" id="customRow" hidden>
+
+      <p class="targetsDescription">
+        The Equivalence Tables help you discover what time would be an equivalent performance for a different person and/or event, according to the
+        <a href="https://github.com/AlanLyttonJones/Age-Grade-Tables" target="_blank" rel="noopener">Age Grade tables</a> provided by Alan Lytton Jones and adopted by WMA.
+      </p>
+
+      <div class="customRow">
+        <h4 class="customTitle">Custom Target</h4>
         <div class="row">
           <label>
             Target gender
@@ -174,7 +169,7 @@
     
           <label>
             Target age
-            <input id="customAge" type="number" min="5" max="110" value="30" />
+            <input id="customAge" type="number" inputmode="numeric" min="5" max="110" value="30" />
           </label>
         </div>
       </div>
@@ -224,6 +219,17 @@
     </div>
   </div>
   
+  <div class="infoOverlay" id="peakInfoOverlay" hidden>
+    <div class="infoModal" role="dialog" aria-modal="true" aria-labelledby="peakInfoTitle">
+      <button class="infoClose" id="peakInfoClose" type="button" aria-label="Close">&times;</button>
+      <h2 id="peakInfoTitle">About peak ages</h2>
+      <p>Choose a target gender and age to see equivalent times at the same Age Grade. For peak-age equivalents, choose an age in that gender's peak range.</p>
+      <p id="peakRanges" aria-live="polite">Loading peak ages&hellip;</p>
+      <p>Peak ages have the fastest standard time for an event. They correspond to an age factor of 1.000 (no age adjustment), rather than a runner's Age Grade percentage. Rounding in the published standard times can include ages with factors very close to 1.000.</p>
+      <p>For example, the 2010 5 km standard times give female ages 20&ndash;30 and male ages 22&ndash;28. The boundaries can change with the event and standards year, so there is no single fixed peak-age range for every table row.</p>
+    </div>
+  </div>
+
   <script src="app.js" defer></script>
 </body>
 </html>

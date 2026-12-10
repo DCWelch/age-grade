@@ -32,8 +32,6 @@ const dom = {
   eventPick: $("eventPick"),
   timePick: $("timePick"),
 
-  ageLabelM: $("ageLabelM"),
-  ageLabelF: $("ageLabelF"),
 
   ageGradeOut: $("ageGradeOut"),
   ageGradeNote: $("ageGradeNote"),
@@ -47,12 +45,9 @@ const dom = {
 
   results: $("results"),
 
-  customRow: $("customRow"),
   customSex: $("customSex"),
   customAge: $("customAge"),
 
-  targetsDivider: document.querySelector(".targetsDivider"),
-  equivPick: $("equivPick"),
 };
 
 const state = {
@@ -63,8 +58,6 @@ const state = {
   /** Peak cache: `${year}_${sex}` -> { [event]: minSeconds|null } */
   peakCache: new Map(),
   runTimer: null,
-  /** null | "peakM" | "peakF" | "ageM" | "ageF" | "custom" */
-  activeTarget: null,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -117,46 +110,7 @@ function showLoadError(msg = CONFIG.LOAD_ERROR_MESSAGE) {
     peakOtherTime: "—",
   });
   if (dom.results) dom.results.innerHTML = "";
-}
-
-/**
- * Updates the Age placeholders in the target button labels
- */
-function updateAgeButtons() {
-  const age = String(dom.agePick.value ?? "").trim() || "—";
-
-  if (dom.ageLabelM) dom.ageLabelM.textContent = age;
-  if (dom.ageLabelF) dom.ageLabelF.textContent = age;
-
-  if (dom.equivPick) {
-    const optAgeM = dom.equivPick.querySelector('option[value="ageM"]');
-    const optAgeF = dom.equivPick.querySelector('option[value="ageF"]');
-    if (optAgeM) optAgeM.textContent = `Age ${age} Male Equivalents`;
-    if (optAgeF) optAgeF.textContent = `Age ${age} Female Equivalents`;
-  }
-}
-
-/**
- * Sets which target is active (only one at a time; clicking again disables)
- * Also controls custom target row visibility and divider visibility
- * @param {string|null} targetOrNull
- */
-function setActiveTarget(targetOrNull) {
-  state.activeTarget = targetOrNull;
-
-  if (dom.equivPick) {
-    dom.equivPick.value = state.activeTarget ?? "";
-  }
-
-  if (dom.customRow) dom.customRow.hidden = state.activeTarget !== "custom";
-
-  if (dom.targetsDivider) {
-    dom.targetsDivider.style.display = state.activeTarget ? "block" : "none";
-  }
-
-  if (!state.activeTarget && dom.results) dom.results.innerHTML = "";
-
-  scheduleRun(0);
+  $("peakRanges").textContent = "Peak ages are unavailable until the standards data loads.";
 }
 
 /**
@@ -292,7 +246,8 @@ function clampAge(n) {
  * @returns {number|null}
  */
 function getAge() {
-  const n = Number(String(dom.agePick.value ?? "").trim());
+  const raw = String(dom.agePick.value ?? "").trim();
+  const n = raw ? Number(raw) : NaN;
   return clampAge(n);
 }
 
@@ -397,6 +352,20 @@ function computePeak(table) {
   return peak;
 }
 
+/** Groups consecutive ages sharing the fastest published standard time. */
+function peakAgeRange(table, event, peak) {
+  const ages = Object.entries(table.standards_seconds[event] ?? {})
+    .filter(([, seconds]) => peak != null && seconds === peak)
+    .map(([age]) => Number(age)).sort((a, b) => a - b);
+  const ranges = [];
+  for (let i = 0; i < ages.length; i++) {
+    const start = ages[i];
+    while (i + 1 < ages.length && ages[i + 1] === ages[i] + 1) i++;
+    ranges.push(start === ages[i] ? `${start}` : `${start}\u2013${ages[i]}`);
+  }
+  return ranges.join(", ") || "unavailable";
+}
+
 /**
  * Gets peak cache for a set/sex key
  * @param {string} cacheKey
@@ -472,12 +441,12 @@ function setPickToYear(year) {
   const idx = manifest.sets.findIndex(s => String(s.year) === String(year) || String(s.label).includes(String(year)));
   if (idx < 0) return false;
 
-  el("setPick").value = String(idx);
+  dom.setPick.value = String(idx);
   return true;
 }
 
 function setEventIfExists(eventName) {
-  const pick = el("eventPick");
+  const pick = dom.eventPick;
   const opt = Array.from(pick.options).find(o => o.value === eventName);
   if (!opt) return false;
   pick.value = eventName;
@@ -543,7 +512,7 @@ async function computeContext() {
 }
 
 async function runLive() {
-  updateAgeButtons();
+  dom.results.replaceChildren();
 
   const sex = dom.sexPick.value;
   const eventNow = dom.eventPick?.value || "";
@@ -564,9 +533,9 @@ async function runLive() {
   }
 
   const { entry, age, event, tSec, sex: s, os, std, tableM, tableF, peakM, peakF } = ctx;
+  $("peakRanges").textContent = `WMA ${entry.label}, ${event}: Female ages ${peakAgeRange(tableF, event, peakF[event])}; male ages ${peakAgeRange(tableM, event, peakM[event])}.`;
 
   if (!Number.isFinite(tSec) || tSec <= 0) {
-    if (!state.activeTarget) dom.results.innerHTML = "";
     return;
   }
 
@@ -576,7 +545,6 @@ async function runLive() {
       event,
       note: "Enter a valid age to calculate.",
     });
-    if (!state.activeTarget) dom.results.innerHTML = "";
     return;
   }
 
@@ -586,7 +554,6 @@ async function runLive() {
       event,
       note: "That age/event doesn’t exist in this standards set.",
     });
-    if (!state.activeTarget) dom.results.innerHTML = "";
     return;
   }
 
@@ -611,65 +578,19 @@ async function runLive() {
     peakOtherTime: peakStdOtherSex ? secondsToTime(peakStdOtherSex / performanceFactor) : "—",
   });
 
-  if (!state.activeTarget) {
-    dom.results.innerHTML = "";
+  const cSex = dom.customSex.value;
+  const cAge = dom.customAge.value.trim() ? clampAge(Number(dom.customAge.value)) : null;
+  const tableC = cSex === "M" ? tableM : tableF;
+  if (cAge == null) {
+    dom.results.textContent = "Enter a target age to calculate equivalent times.";
     return;
   }
+  const rows = tableC.events.map((ev) => {
+    const s2 = getStandardSeconds(tableC, ev, cAge);
+    return { event: ev, time: s2 ? secondsToTime(s2 / performanceFactor) : "\u2014" };
+  });
+  dom.results.appendChild(buildSection(`Custom Target (${sexLabel(cSex)}, age ${cAge})`, rows));
 
-  dom.results.innerHTML = "";
-
-  if (state.activeTarget === "peakM") {
-    const rows = tableM.events.map((ev) => {
-      const s2 = peakM[ev];
-      return { event: ev, time: s2 ? secondsToTime(s2 / performanceFactor) : "—" };
-    });
-    dom.results.appendChild(buildSection("Peak Age Male Equivalents", rows));
-    return;
-  }
-
-  if (state.activeTarget === "peakF") {
-    const rows = tableF.events.map((ev) => {
-      const s2 = peakF[ev];
-      return { event: ev, time: s2 ? secondsToTime(s2 / performanceFactor) : "—" };
-    });
-    dom.results.appendChild(buildSection("Peak Age Female Equivalents", rows));
-    return;
-  }
-
-  if (state.activeTarget === "ageM") {
-    const rows = tableM.events.map((ev) => {
-      const s2 = getStandardSeconds(tableM, ev, age);
-      return { event: ev, time: s2 ? secondsToTime(s2 / performanceFactor) : "—" };
-    });
-    dom.results.appendChild(buildSection(`Age ${age} Male Equivalents`, rows));
-    return;
-  }
-
-  if (state.activeTarget === "ageF") {
-    const rows = tableF.events.map((ev) => {
-      const s2 = getStandardSeconds(tableF, ev, age);
-      return { event: ev, time: s2 ? secondsToTime(s2 / performanceFactor) : "—" };
-    });
-    dom.results.appendChild(buildSection(`Age ${age} Female Equivalents`, rows));
-    return;
-  }
-
-  if (state.activeTarget === "custom") {
-    const cSex = dom.customSex.value;
-    const cAge = clampAge(Number(dom.customAge.value));
-
-    const jsonC = await loadStandards(entry, cSex);
-    const tableC = getTable(jsonC);
-
-    const rows = tableC.events.map((ev) => {
-      const s2 = cAge != null ? getStandardSeconds(tableC, ev, cAge) : null;
-      return { event: ev, time: s2 ? secondsToTime(s2 / performanceFactor) : "—" };
-    });
-
-    dom.results.appendChild(
-      buildSection(`Custom Target (${sexLabel(cSex)}, age ${cAge ?? "—"})`, rows)
-    );
-  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -677,11 +598,6 @@ async function runLive() {
 /* -------------------------------------------------------------------------- */
 
 function wire() {
-  dom.equivPick.addEventListener("change", () => {
-    const v = dom.equivPick.value || null;
-    setActiveTarget(v);
-  });
-
   dom.setPick.addEventListener("change", async () => {
     try {
       await refreshEvents();
@@ -708,38 +624,54 @@ function wire() {
   dom.customAge.addEventListener("input", () => scheduleRun(0));
 }
 
-(function wireInfoModal() {
-  const btn = document.getElementById("infoBtn");
-  const overlay = document.getElementById("infoOverlay");
-  const close = document.getElementById("infoClose");
-
-  if (!btn || !overlay || !close) return;
+function wireInfoModal(buttonId, overlayId, closeId) {
+  const btn = $(buttonId);
+  const overlay = $(overlayId);
+  const close = $(closeId);
+  const main = document.querySelector("main");
+  const title = document.querySelector(".titleRow");
+  let previousOverflow;
 
   function open() {
+    previousOverflow = document.body.style.overflow;
     overlay.hidden = false;
+    main.inert = true;
+    title.inert = true;
+    document.body.style.overflow = "hidden";
     close.focus();
   }
 
   function closeModal() {
     overlay.hidden = true;
+    main.inert = false;
+    title.inert = false;
+    document.body.style.overflow = previousOverflow;
     btn.focus();
   }
 
   btn.addEventListener("click", open);
   close.addEventListener("click", closeModal);
-
-  // Click outside modal closes it
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) closeModal();
   });
-
-  // ESC key closes it
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !overlay.hidden) {
-      closeModal();
+  overlay.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+    if (e.key === "Tab") {
+      const focusable = Array.from(overlay.querySelectorAll('button, a[href]'));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
-})();
+}
+wireInfoModal("infoBtn", "infoOverlay", "infoClose");
+wireInfoModal("peakInfoBtn", "peakInfoOverlay", "peakInfoClose");
 
 (async function init() {
   await loadManifest();
@@ -759,6 +691,5 @@ function wire() {
   }
 
   wire();
-  setActiveTarget(null);
   scheduleRun(0);
-})();
+})().catch(() => showLoadError());
