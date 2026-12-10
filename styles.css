@@ -234,6 +234,12 @@ select {
 
 /* ---- Age Grade block ----------------------------------------------------- */
 
+.performanceDivider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 20px 0;
+}
+
 .ageGradeBox {
   margin-top: var(--space-3);
   border: 1px solid var(--line);
@@ -354,7 +360,7 @@ td:last-child {
 
 thead th {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
   border-top: 0;
   border-bottom: 1px solid var(--line);

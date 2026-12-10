@@ -128,8 +128,8 @@ function buildSection(rows) {
   const trh = document.createElement("tr");
   const th1 = document.createElement("th");
   const th2 = document.createElement("th");
-  th1.textContent = "Distance / Event";
-  th2.textContent = "Equivalent Time";
+  th1.textContent = "Distance";
+  th2.textContent = "Time";
   trh.appendChild(th1);
   trh.appendChild(th2);
   thead.appendChild(trh);
