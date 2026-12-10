@@ -113,18 +113,13 @@ function showLoadError(msg = CONFIG.LOAD_ERROR_MESSAGE) {
 }
 
 /**
- * Creates a results section with a header and a two-column table
- * @param {string} title
+ * Creates a results section with a two-column table
  * @param {{event: string, time: string}[]} rows
  * @returns {HTMLDivElement}
  */
-function buildSection(title, rows) {
+function buildSection(rows) {
   const div = document.createElement("div");
   div.className = "resultSection";
-
-  const h = document.createElement("h3");
-  h.textContent = title;
-  div.appendChild(h);
 
   const wrap = document.createElement("div");
   wrap.className = "resultTableWrap";
@@ -573,7 +568,7 @@ async function runLive() {
     const s2 = getStandardSeconds(tableC, ev, cAge);
     return { event: ev, time: s2 ? secondsToTime(s2 / performanceFactor) : "\u2014" };
   });
-  dom.results.appendChild(buildSection(`Custom Target (${sexLabel(cSex)}, age ${cAge})`, rows));
+  dom.results.appendChild(buildSection(rows));
 
 }
 

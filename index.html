@@ -114,45 +114,43 @@
           <select id="setPick"></select>
         </label>
       </div>
-    </section>
 
-    <!-- Age Grades -->
-    <section class="card narrow">
-      <h3 class="sectionHeader" id="ageGradeTitle">Age Grade</h3>
       <div class="ageGradeBox">
+        <h3 class="sectionHeader" id="ageGradeTitle">Age Grade</h3>
         <div class="ageGradeValue" id="ageGradeOut" aria-live="polite">—</div>
 
         <div class="ageGradeSub" id="ageGradeNote">Enter a valid time to calculate.</div>
 
-        <div class="ageGradeTriples">
-          <div class="tripleRow">
-            <div class="tripleLabel" id="otherGenderLabel">Other Gender Equivalent Time</div>
-            <div class="tripleValue" id="otherGenderTime">—</div>
-          </div>
 
-          <div class="tripleRow">
-            <div class="tripleLabel" id="peakTimeLabel">Peak Age Time</div>
-            <div class="tripleValue" id="peakTime">—</div>
-          </div>
-
-          <div class="tripleRow">
-            <div class="tripleLabel" id="peakOtherGenderLabel">Peak Age Other Gender Time</div>
-            <div class="tripleValue" id="peakOtherGenderTime">—</div>
-          </div>
-        </div>
       </div>
     </section>
 
     <!-- Performance Equivalents -->
     <section class="card narrow">
       <div class="targetsHeading">
-        <h3 class="targetsHeader">Equivalence Tables</h3>
+        <h3 class="targetsHeader">Equivalent Performances</h3>
         <button class="infoBtn" id="peakInfoBtn" type="button"
-          aria-label="About the Equivalence Tables" title="About the Equivalence Tables">&#9432;</button>
+          aria-label="About Equivalent Performances" title="About Equivalent Performances">&#9432;</button>
+      </div>
+
+      <div class="ageGradeTriples">
+        <div class="tripleRow">
+          <div class="tripleLabel" id="otherGenderLabel">Other Gender Equivalent Time</div>
+          <div class="tripleValue" id="otherGenderTime">—</div>
+        </div>
+
+        <div class="tripleRow">
+          <div class="tripleLabel" id="peakTimeLabel">Peak Age Time</div>
+          <div class="tripleValue" id="peakTime">—</div>
+        </div>
+
+        <div class="tripleRow">
+          <div class="tripleLabel" id="peakOtherGenderLabel">Peak Age Other Gender Time</div>
+          <div class="tripleValue" id="peakOtherGenderTime">—</div>
+        </div>
       </div>
 
       <div class="customRow">
-        <h4 class="customTitle">Custom Target</h4>
         <div class="row">
           <label>
             Target gender
@@ -217,9 +215,9 @@
   <div class="infoOverlay" id="peakInfoOverlay" hidden>
     <div class="infoModal" role="dialog" aria-modal="true" aria-labelledby="peakInfoTitle">
       <button class="infoClose" id="peakInfoClose" type="button" aria-label="Close">&times;</button>
-      <h2 id="peakInfoTitle">About the Equivalence Tables</h2>
+      <h2 id="peakInfoTitle">About Equivalent Performances</h2>
       <p class="targetsDescription">
-        The Equivalence Tables help you discover what time would be an equivalent performance for a different person and/or event, according to the
+        Equivalent Performances help you discover what time would be an equivalent performance for a different person and/or event, according to the
         <a href="https://github.com/AlanLyttonJones/Age-Grade-Tables" target="_blank" rel="noopener">Age Grade tables</a> provided by Alan Lytton Jones and adopted by WMA.
       </p>
       <p>For peak-age times (an age factor of 1.000), please select an age in the following range (for the WMA 2025 standards):</p>

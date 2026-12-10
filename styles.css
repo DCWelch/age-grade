@@ -157,6 +157,7 @@ select {
 /* ---- Age Grade block ----------------------------------------------------- */
 
 .ageGradeBox {
+  margin-top: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   padding: var(--space-4);
@@ -180,6 +181,7 @@ select {
 }
 
 .ageGradeTriples {
+  margin-top: var(--space-2);
   display: grid;
   gap: 10px;
   text-align: left;
@@ -326,13 +328,6 @@ tbody tr:nth-child(even) td {
 .targetsHeader {
   flex: 1;
   margin: 0;
-}
-
-.customTitle {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .targetsDescription {
