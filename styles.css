@@ -207,12 +207,17 @@ select {
 
 /* ---- Targets (equivalence buttons) -------------------------------------- */
 
+.sectionHeader,
 .targetsHeader {
   margin: 0 0 8px;
   font-size: 16px;
   color: var(--muted);
   text-align: center;
   font-weight: 600;
+}
+
+.sectionHeader {
+  margin: 0 0 14px;
 }
 
 /* Custom target row */
@@ -277,7 +282,8 @@ tbody tr:nth-child(even) td {
 /* ---- Title + info button ----------------------------------------------- */
 
 .titleRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, auto) 44px;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -306,9 +312,15 @@ tbody tr:nth-child(even) td {
 }
 
 .targetsHeading {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 8px;
+}
+
+.titleRow::before,
+.targetsHeading::before {
+  content: "";
 }
 
 .targetsHeader {

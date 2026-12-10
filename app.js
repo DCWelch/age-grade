@@ -110,7 +110,6 @@ function showLoadError(msg = CONFIG.LOAD_ERROR_MESSAGE) {
     peakOtherTime: "—",
   });
   if (dom.results) dom.results.innerHTML = "";
-  $("peakRanges").textContent = "Peak ages are unavailable until the standards data loads.";
 }
 
 /**
@@ -352,20 +351,6 @@ function computePeak(table) {
   return peak;
 }
 
-/** Groups consecutive ages sharing the fastest published standard time. */
-function peakAgeRange(table, event, peak) {
-  const ages = Object.entries(table.standards_seconds[event] ?? {})
-    .filter(([, seconds]) => peak != null && seconds === peak)
-    .map(([age]) => Number(age)).sort((a, b) => a - b);
-  const ranges = [];
-  for (let i = 0; i < ages.length; i++) {
-    const start = ages[i];
-    while (i + 1 < ages.length && ages[i + 1] === ages[i] + 1) i++;
-    ranges.push(start === ages[i] ? `${start}` : `${start}\u2013${ages[i]}`);
-  }
-  return ranges.join(", ") || "unavailable";
-}
-
 /**
  * Gets peak cache for a set/sex key
  * @param {string} cacheKey
@@ -533,7 +518,6 @@ async function runLive() {
   }
 
   const { entry, age, event, tSec, sex: s, os, std, tableM, tableF, peakM, peakF } = ctx;
-  $("peakRanges").textContent = `WMA ${entry.label}, ${event}: Female ages ${peakAgeRange(tableF, event, peakF[event])}; male ages ${peakAgeRange(tableM, event, peakM[event])}.`;
 
   if (!Number.isFinite(tSec) || tSec <= 0) {
     return;
