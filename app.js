@@ -572,6 +572,15 @@ async function runLive() {
 /* -------------------------------------------------------------------------- */
 
 function wire() {
+  document.querySelectorAll("[data-age-input]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = $(button.dataset.ageInput);
+      if (Number(button.dataset.step) > 0) input.stepUp();
+      else input.stepDown();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+
   dom.setPick.addEventListener("change", async () => {
     try {
       await refreshEvents();

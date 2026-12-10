@@ -79,16 +79,16 @@
           <select id="eventPick"></select>
         </label>
 
-        <label class="field">
-          Age
-          <input
-            id="agePick"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            autocomplete="off"
-            value="30"
-          />
-        </label>
+        <div class="field">
+          <label for="agePick">Age</label>
+          <div class="ageControl">
+            <input id="agePick" type="number" inputmode="numeric" step="1" autocomplete="off" value="30" />
+            <div class="ageSteps">
+              <button type="button" data-age-input="agePick" data-step="1" aria-label="Increase performance age"><span class="chevron up" aria-hidden="true"></span></button>
+              <button type="button" data-age-input="agePick" data-step="-1" aria-label="Decrease performance age"><span class="chevron" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </div>
 
         <label class="field">
           Gender
@@ -160,10 +160,16 @@
             </select>
           </label>
     
-          <label>
-            Target age
-            <input id="customAge" type="number" inputmode="numeric" min="5" max="110" value="30" />
-          </label>
+          <div class="field targetAgeField">
+            <label for="customAge">Target age</label>
+            <div class="ageControl">
+              <input id="customAge" type="number" inputmode="numeric" step="1" value="30" />
+              <div class="ageSteps">
+                <button type="button" data-age-input="customAge" data-step="1" aria-label="Increase target age"><span class="chevron up" aria-hidden="true"></span></button>
+                <button type="button" data-age-input="customAge" data-step="-1" aria-label="Decrease target age"><span class="chevron" aria-hidden="true"></span></button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     

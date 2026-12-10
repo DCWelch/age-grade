@@ -101,6 +101,84 @@ select {
   font-size: 17px;
 }
 
+.targetAgeField {
+  margin: 10px 0;
+}
+
+.targetAgeField label {
+  margin: 0;
+}
+
+.ageControl {
+  position: relative;
+  margin-top: var(--space-1);
+}
+
+.ageControl input {
+  margin-top: 0;
+  min-height: 50px;
+  padding-right: 44px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.ageControl input::-webkit-inner-spin-button,
+.ageControl input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.ageSteps {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 36px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  border-left: 1px solid var(--line);
+}
+
+.ageSteps button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ageSteps button:first-child {
+  border-radius: 0 11px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ageSteps button:last-child {
+  border-radius: 0 0 11px 0;
+}
+
+.ageSteps button:hover,
+.ageSteps button:active {
+  background: var(--line);
+  color: var(--accent);
+}
+
+.ageSteps button:focus-visible {
+  outline-offset: -2px;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.chevron.up {
+  transform: translateY(2px) rotate(225deg);
+}
+
 /* Shared small grid used in Custom Target row */
 .row {
   display: grid;
